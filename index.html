@@ -77,5 +77,73 @@
     <div class="toast" id="toast">GAS POLL — NIKMATI PERJALANAN!</div>
   </main>
   <script src="script.js"></script>
+<!-- ================= MULAI KODE FIREBASE ================= -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+  import {
+    getAuth,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signOut,
+    onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    getDocs
+  } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    aapiKey: "AIzaSyAcZFhY9PoVsWet0phdJGonwmdepNeASNs",
+  authDomain: "indgame-63049.firebaseapp.com",
+  projectId: "indgame-63049",
+  storageBucket: "indgame-63049.firebasestorage.app",
+  messagingSenderId: "536020495361",
+  appId: "1:536020495361:web:96d62d4b277e8a389b2400",
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const googleProvider = new GoogleAuthProvider();
+  const googleButton = document.getElementById('googleSignInButton');
+  const googleMessage = document.getElementById('googleAuthMessage');
+
+  window.firebaseApp = {
+    auth,
+    db,
+    logout: () => signOut(auth),
+    cekStatusLogin: (callback) => onAuthStateChanged(auth, callback),
+    tambahData: (namaKoleksi, data) => addDoc(collection(db, namaKoleksi), data),
+    ambilSemuaData: (namaKoleksi) => getDocs(collection(db, namaKoleksi))
+  };
+
+  googleButton.addEventListener('click', async () => {
+    googleButton.disabled = true;
+    googleMessage.textContent = '';
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (error) {
+      googleMessage.textContent = error.code === 'auth/popup-closed-by-user'
+        ? 'Jendela masuk Google ditutup sebelum selesai.'
+        : 'Gagal masuk dengan Google. Periksa pengaturan Firebase Authentication.';
+    } finally {
+      googleButton.disabled = false;
+    }
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    if (user && typeof window.handleGoogleLogin === 'function') {
+      const username = user.displayName || user.email?.split('@')[0] || 'Pengguna Google';
+      window.handleGoogleLogin(username, user.uid);
+    }
+  });
+
+  document.addEventListener('indmusic:logout', () => {
+    signOut(auth).catch(() => {});
+  });
+</script>
+<!-- ================= AKHIR KODE FIREBASE ================= -->
 </body>
 </html>

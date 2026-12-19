@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#101820" />
+  <title>Turbo Drive — Open Road</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <canvas id="game" aria-label="Game mobil Turbo Drive"></canvas>
+
+    <section class="login-screen" id="loginScreen" aria-label="Login Turbo Drive">
+      <div class="login-card">
+        <p class="login-eyebrow">SELAMAT DATANG</p>
+        <h1>Masuk ke Turbo Drive</h1>
+        <p class="login-description">Gunakan akun Google untuk melanjutkan perjalananmu.</p>
+
+        <button class="google-button" id="googleLogin" type="button"><span class="google-g">G</span> Masuk dengan Google</button>
+        <p class="login-feedback" id="loginFeedback" aria-live="polite"></p>
+
+        <div class="login-brand" aria-label="Turbo Drive">
+          <span class="brand-mark login-brand-mark">T</span>
+          <span class="login-app-name">TURBO DRIVE</span>
+          <span class="login-tagline">OPEN ROAD EXPERIENCE</span>
+        </div>
+      </div>
+    </section>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Turbo Drive">
+        <span class="brand-mark">T</span>
+        <span>TURBO<span class="brand-light"> DRIVE</span><small>OPEN ROAD EXPERIENCE</small></span>
+      </a>
+      <div class="status-pill"><span class="live-dot"></span> FREE DRIVE</div>
+    </header>
+
+    <section class="dashboard" aria-label="Informasi kendaraan">
+      <div class="speed-card">
+        <div class="speed-label">KECEPATAN <span>KM/J</span></div>
+        <div class="speed-readout"><span id="speed">0</span><small>km/j</small></div>
+        <div class="speed-track"><i id="speedBar"></i></div>
+      </div>
+      <div class="gear-card"><span>GIGI</span><strong id="gear">N</strong><small id="driveState">SIAP JALAN</small></div>
+    </section>
+
+    <div class="help-card"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span><span class="help-copy">KEMUDI &amp; GAS <i>•</i> <span class="key space-key">SPACE</span> REM TANGAN <i>•</i> <span class="key">H</span> KLAKSON <i>•</i> <span class="key">Z</span>/<span class="key">C</span> SEIN <i>•</i> <span class="key">X</span> HAZARD <i>•</i> <span class="key">L</span> LAMPU <i>•</i> <span class="key">M</span> MODE <i>•</i> <span class="key">Q</span>/<span class="key">E</span> GIGI</span></div>
+
+    <div class="touch-controls" aria-label="Kontrol sentuh">
+      <div class="steer-controls">
+        <button class="touch-button" data-control="left" aria-label="Belok kiri">‹</button>
+        <button class="touch-button" data-control="right" aria-label="Belok kanan">›</button>
+      </div>
+      <div class="drive-controls">
+        <button class="touch-button brake-button" data-control="brake" aria-label="Rem">▾</button>
+        <button class="touch-button gas-button" data-control="gas" aria-label="Gas">▲</button>
+      </div>
+    </div>
+    <div class="toast" id="toast">GAS POLL — NIKMATI PERJALANAN!</div>
+  </main>
+  <script src="script.js"></script>
+<!-- ================= MULAI KODE FIREBASE ================= -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+  import {
+    getAuth,
+    onAuthStateChanged,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signOut,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword
+  } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    getDocs
+  } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAcZFhY9PoVsWet0phdJGonwmdepNeASNs",
+  authDomain: "indgame-63049.firebaseapp.com",
+  projectId: "indgame-63049",
+  storageBucket: "indgame-63049.firebasestorage.app",
+  messagingSenderId: "536020495361",
+  appId: "1:536020495361:web:96d62d4b277e8a389b2400",
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const googleProvider = new GoogleAuthProvider();
+  const googleButton = document.getElementById('googleLogin');
+  const googleMessage = document.getElementById('loginFeedback');
+
+  window.firebaseApp = {
+    auth,
+    db,
+    logout: () => signOut(auth),
+    cekStatusLogin: (callback) => onAuthStateChanged(auth, callback),
+    tambahData: (namaKoleksi, data) => addDoc(collection(db, namaKoleksi), data),
+    ambilSemuaData: (namaKoleksi) => getDocs(collection(db, namaKoleksi)),
+    daftar: (email, password) => createUserWithEmailAndPassword(auth, email, password),
+    masuk: (email, password) => signInWithEmailAndPassword(auth, email, password)
+  };
+
+  googleButton.addEventListener('click', async () => {
+    googleButton.disabled = true;
+    googleMessage.textContent = '';
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      window.handleGoogleLogin?.(result.user);
+    } catch (error) {
+      googleMessage.textContent = error.code === 'auth/popup-closed-by-user'
+        ? 'Jendela masuk Google ditutup sebelum selesai.'
+        : 'Gagal masuk dengan Google. Periksa pengaturan Firebase Authentication.';
+    } finally {
+      googleButton.disabled = false;
+    }
+  });
+
+  document.addEventListener('indmusic:logout', () => {
+    signOut(auth).catch(() => {});
+  });
+</script>
+<!-- ================= AKHIR KODE FIREBASE ================= -->
+</body>
+</html>

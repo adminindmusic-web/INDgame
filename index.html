@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#101820" />
+  <title>Turbo Drive — Open Road</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <canvas id="game" aria-label="Game mobil Turbo Drive"></canvas>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Turbo Drive">
+        <span class="brand-mark">T</span>
+        <span>TURBO<span class="brand-light"> DRIVE</span><small>OPEN ROAD EXPERIENCE</small></span>
+      </a>
+      <div class="status-pill"><span class="live-dot"></span> FREE DRIVE</div>
+    </header>
+
+    <section class="dashboard" aria-label="Informasi kendaraan">
+      <div class="speed-card">
+        <div class="speed-label">KECEPATAN <span>KM/J</span></div>
+        <div class="speed-readout"><span id="speed">0</span><small>km/j</small></div>
+        <div class="speed-track"><i id="speedBar"></i></div>
+      </div>
+      <div class="gear-card"><span>GIGI</span><strong id="gear">N</strong><small id="driveState">SIAP JALAN</small></div>
+    </section>
+
+    <div class="help-card"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span><span class="help-copy">KEMUDI &amp; GAS <i>•</i> <span class="key space-key">SPACE</span> REM TANGAN <i>•</i> <span class="key">R</span> RESET <i>•</i> <span class="key">L</span> LAMPU <i>•</i> <span class="key">Z</span>/<span class="key">C</span> SEIN <i>•</i> <span class="key">X</span> HAZARD</span></div>
+
+    <div class="touch-controls" aria-label="Kontrol sentuh">
+      <div class="steer-controls">
+        <button class="touch-button" data-control="left" aria-label="Belok kiri">‹</button>
+        <button class="touch-button" data-control="right" aria-label="Belok kanan">›</button>
+      </div>
+      <div class="drive-controls">
+        <button class="touch-button brake-button" data-control="brake" aria-label="Rem">▾</button>
+        <button class="touch-button gas-button" data-control="gas" aria-label="Gas">▲</button>
+      </div>
+    </div>
+    <div class="toast" id="toast">GAS POLL — NIKMATI PERJALANAN!</div>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
